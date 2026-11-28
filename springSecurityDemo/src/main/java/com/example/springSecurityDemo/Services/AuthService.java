@@ -5,6 +5,7 @@ import com.example.springSecurityDemo.Dtos.UserResponseDto;
 import com.example.springSecurityDemo.Entity.User;
 import com.example.springSecurityDemo.Repository.RoleRepo;
 import com.example.springSecurityDemo.Repository.UserRepo;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,12 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
     RoleRepo roleRepo;
     UserRepo userRepo;
-    PasswordEncoder passwordEncoder;
+    PasswordEncoder passwordEncoder =new BCryptPasswordEncoder();
 
-    public AuthService(RoleRepo roleRepo, UserRepo userRepo,PasswordEncoder passwordEncoder){
+    public AuthService(RoleRepo roleRepo, UserRepo userRepo){
         this.roleRepo = roleRepo;
         this.userRepo = userRepo;
-        this.passwordEncoder = passwordEncoder;
     }
 
     //Register
@@ -45,12 +45,17 @@ public class AuthService {
 
     //Login
     public UserResponseDto loginUser(UserRequestDto userRequestDto){
-        User user = userRepo.findByUsername(userRequestDto.getUserName()).orElseThrow(() ->new RuntimeException("UserName or Password Incorrect") );
+
+        User userToCheck = new User();
+        userToCheck.setUsername((userRequestDto.getUserName()));
+        userToCheck.setPassword(userRequestDto.getPassword());
+
+        User user = userRepo.findByusername(userToCheck.getUsername()).orElseThrow(() ->new RuntimeException("UserName or Password Incorrect") );
 
         boolean correctPassword = passwordEncoder.matches(userRequestDto.getPassword(), user.getPassword());
 
         if(!correctPassword){
-            new RuntimeException("UserName or Password Incorrect");
+            throw new RuntimeException("UserName or Password Incorrect");
         }
         UserResponseDto userResponseDto = new UserResponseDto();
         userResponseDto.setUserName(user.getUsername());
