@@ -24,7 +24,6 @@ public class AuthService {
     //Register
     @Transactional
     public UserResponseDto registerUser(UserRequestDto userRequestDto){
-
         User user1 = new User();
 
         user1.setUsername(userRequestDto.getUserName());
@@ -45,9 +44,19 @@ public class AuthService {
     }
 
     //Login
-    public User loginUser(UserRequestDto userRequestDto){
-        User user = userRepo.findByUsername(userRequestDto.getUserName());
+    public UserResponseDto loginUser(UserRequestDto userRequestDto){
+        User user = userRepo.findByUsername(userRequestDto.getUserName()).orElseThrow(() ->new RuntimeException("UserName or Password Incorrect") );
 
+        boolean correctPassword = passwordEncoder.matches(userRequestDto.getPassword(), user.getPassword());
+
+        if(!correctPassword){
+            new RuntimeException("UserName or Password Incorrect");
+        }
+        UserResponseDto userResponseDto = new UserResponseDto();
+        userResponseDto.setUserName(user.getUsername());
+        userResponseDto.setMessage("LoggedIn successful!.....");
+
+        return userResponseDto;
     }
 
 
