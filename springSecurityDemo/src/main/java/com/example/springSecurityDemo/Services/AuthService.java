@@ -14,11 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
     RoleRepo roleRepo;
     UserRepo userRepo;
-    PasswordEncoder passwordEncoder =new BCryptPasswordEncoder();
+    PasswordEncoder passwordEncoder;
 
-    public AuthService(RoleRepo roleRepo, UserRepo userRepo){
+    public AuthService(RoleRepo roleRepo, UserRepo userRepo, PasswordEncoder passwordEncoder){
         this.roleRepo = roleRepo;
         this.userRepo = userRepo;
+        this.passwordEncoder = passwordEncoder;
     }
 
     //Register
